@@ -1,6 +1,8 @@
 //Se importan las librerias
 const express = require('express');
 const mongoose = require('mongoose');
+const session = require('express-session');
+const bcrypt = require('bcryptjs');
 require('dotenv').config();
 
 //Se crea la aplicación 
@@ -17,9 +19,18 @@ mongoose.connect(process.env.MONGODB_URI)
 // Middleware para poder recibir datos en formato JSON
 app.use(express.json());
 
+app.use(session({
+  secret: 'secreto123',
+  resave: false,
+  saveUninitialized: false
+}));
+
 // Importar rutas
 const postRoutes = require('./routes/posts.js');
 app.use('/posts', postRoutes);
+
+const authRoutes = require('./routes/auth');
+app.use('/auth', authRoutes);
 
 // Ruta de prueba
 app.get('/', (req, res) => {
